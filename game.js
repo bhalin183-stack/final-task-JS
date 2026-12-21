@@ -15,6 +15,7 @@ class Weapon {
     if (this.durability <= 0) {
       return 0;
     }
+
     return this.durability >= this.initDurability * 0.3 ? this.attack : this.attack / 2;
   }
 
@@ -106,6 +107,7 @@ class Player {
     if (distance > this.weapon.range) {
       return 0;
     }
+
     const weaponDamage = this.weapon.getDamage();
     return ((this.attack + weaponDamage) * this.getLuck()) / distance;
   }
@@ -180,7 +182,7 @@ class Player {
   }
 
   tryAttack(enemy) {
-    let distance = Math.abs(this.position - enemy.position);
+    const distance = Math.abs(this.position - enemy.position);
 
     if (this.weapon.range < distance) {
       this.log(`${this.name} пытается атаковать ${enemy.name}, но не достаёт (дистанция ${distance}, дальность ${this.weapon.range}).`);
@@ -195,22 +197,24 @@ class Player {
       const damage = this.getDamage(1) * 2;
       this.log(`${this.name} наносит сокрушительный удар в упор по ${enemy.name}! Враг отлетает на позицию ${enemy.position}.`);
       enemy.takeAttack(damage);
-    } else {
-      const damage = this.getDamage(distance);
-      this.log(`${this.name} атакует ${enemy.name} с дистанции ${distance}.`);
-      enemy.takeAttack(damage);
+      return;
     }
+
+    const damage = this.getDamage(distance);
+    this.log(`${this.name} атакует ${enemy.name} с дистанции ${distance}.`);
+    enemy.takeAttack(damage);
   }
 
   chooseEnemy(players) {
     const aliveEnemies = players.filter((player) => player !== this && !player.isDead());
+
     if (aliveEnemies.length === 0) {
       return null;
     }
 
-    return aliveEnemies.reduce((minEnemy, current) =>
-      current.life < minEnemy.life ? current : minEnemy
-    );
+    return aliveEnemies.reduce((minEnemy, current) => {
+      return current.life < minEnemy.life ? current : minEnemy;
+    });
   }
 
   moveToEnemy(enemy) {
@@ -234,6 +238,7 @@ class Player {
 
   log(message) {
     console.log(message);
+
     if (typeof window !== 'undefined' && typeof window.appendBattleLog === 'function') {
       window.appendBattleLog(message);
     }
@@ -256,11 +261,14 @@ class Warrior extends Player {
       this.magic -= absorbed;
       const remainingDamage = damage - absorbed;
       this.log(`${this.name} поглощает ${absorbed.toFixed(2)} урона маной! Осталось MP: ${this.magic.toFixed(2)}`);
+
       if (remainingDamage > 0) {
         super.takeDamage(remainingDamage);
       }
+
       return;
     }
+
     super.takeDamage(damage);
   }
 }
@@ -282,6 +290,7 @@ class Archer extends Player {
     if (distance > this.weapon.range) {
       return 0;
     }
+
     const weaponDamage = this.weapon.getDamage();
     return ((this.attack + weaponDamage) * this.getLuck() * distance) / this.weapon.range;
   }
@@ -307,6 +316,7 @@ class Mage extends Player {
       super.takeDamage(damage / 2);
       return;
     }
+
     super.takeDamage(damage);
   }
 }
@@ -326,10 +336,12 @@ class Dwarf extends Warrior {
   takeDamage(damage) {
     this.hitCount += 1;
     let finalDamage = damage;
+
     if (this.hitCount % 6 === 0 && this.getLuck() > 0.5) {
       this.log(`${this.name} применяет стойкость гнома на 6-й удар! Урон снижен вдвое.`);
       finalDamage = damage / 2;
     }
+
     super.takeDamage(finalDamage);
   }
 }
@@ -362,45 +374,57 @@ class Demiurge extends Mage {
 
   getDamage(distance) {
     const baseDamage = super.getDamage(distance);
+
     if (this.magic > 0 && this.getLuck() > 0.6) {
       return baseDamage * 1.5;
     }
+
     return baseDamage;
+  }
+}
+
+function logRoundHeader(round) {
+  const header = `--- Раунд ${round} ---`;
+  console.log(header);
+
+  if (typeof window !== 'undefined' && typeof window.appendBattleLog === 'function') {
+    window.appendBattleLog(header, true);
   }
 }
 
 function play(players) {
   let round = 1;
-  while (players.filter((p) => !p.isDead()).length > 1) {
-    const header = `--- Раунд ${round} ---`;
-    console.log(header);
-    if (typeof window !== 'undefined' && typeof window.appendBattleLog === 'function') {
-      window.appendBattleLog(header, true);
-    }
+
+  while (players.filter((player) => !player.isDead()).length > 1) {
+    logRoundHeader(round);
 
     for (const player of players) {
       if (!player.isDead()) {
         player.turn(players);
       }
-      if (players.filter((p) => !p.isDead()).length <= 1) {
+
+      if (players.filter((item) => !item.isDead()).length <= 1) {
         break;
       }
     }
+
     round += 1;
     if (round > 1000) {
       break;
     }
   }
 
-  const winner = players.find((p) => !p.isDead()) || null;
+  const winner = players.find((player) => !player.isDead()) || null;
   const resultMsg = winner
     ? `🏆 Победитель королевской битвы: ${winner.name} (${winner.description}) с остатком HP: ${winner.life.toFixed(2)}!`
     : 'Ничья! Все бойцы пали.';
 
   console.log(resultMsg);
+
   if (typeof window !== 'undefined' && typeof window.appendBattleLog === 'function') {
     window.appendBattleLog(resultMsg, true);
   }
 
   return winner;
 }
+
