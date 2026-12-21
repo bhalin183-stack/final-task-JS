@@ -1,3 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RPG Королевская битва</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚔️ RPG Королевская битва</h1>
+      <p>Итоговое домашнее задание по курсу «Разработка на JavaScript»</p>
+    </header>
+
+    <div class="controls">
+      <button id="start-btn" class="btn">Запустить королевскую битву</button>
+    </div>
+
+    <div id="arena" class="arena"></div>
+
+    <div class="log-wrapper">
+      <h2>Лог сражения</h2>
+      <div id="battle-log" class="battle-log"></div>
+    </div>
+  </div>
+
   <script src="game.js"></script>
   <script>
     const logContainer = document.getElementById('battle-log');
@@ -49,3 +76,5 @@
       renderPlayers(fighters);
     });
   </script>
+</body>
+</html>
