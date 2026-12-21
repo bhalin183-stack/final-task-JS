@@ -1,0 +1,51 @@
+  <script src="game.js"></script>
+  <script>
+    const logContainer = document.getElementById('battle-log');
+    const arenaContainer = document.getElementById('arena');
+    const startBtn = document.getElementById('start-btn');
+
+    window.appendBattleLog = function (message, isHeader = false) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = message;
+
+      if (isHeader) {
+        paragraph.classList.add('log-header');
+      }
+
+      logContainer.appendChild(paragraph);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    };
+
+    function renderPlayers(players) {
+      arenaContainer.innerHTML = '';
+
+      players.forEach((player) => {
+        const card = document.createElement('div');
+        const durabilityText = player.weapon.durability === Infinity ? '∞' : player.weapon.durability.toFixed(0);
+        card.className = `player-card ${player.isDead() ? 'dead' : ''}`;
+        card.innerHTML = `
+          <h3>${player.name}</h3>
+          <span class="badge">${player.description}</span>
+          <p>❤️ HP: ${player.life.toFixed(1)} | 💧 MP: ${player.magic.toFixed(1)}</p>
+          <p>🗡️ Оружие: ${player.weapon.name} (${durabilityText})</p>
+          <p>📍 Позиция: ${player.position}</p>
+        `;
+        arenaContainer.appendChild(card);
+      });
+    }
+
+    startBtn.addEventListener('click', () => {
+      logContainer.innerHTML = '';
+      const fighters = [
+        new Warrior(0, 'Алёша Попович'),
+        new Archer(3, 'Леголас'),
+        new Mage(6, 'Гендальф'),
+        new Dwarf(9, 'Гимли'),
+        new Crossbowman(12, 'Ван Хельсинг'),
+        new Demiurge(15, 'Мерлин')
+      ];
+
+      play(fighters);
+      renderPlayers(fighters);
+    });
+  </script>
